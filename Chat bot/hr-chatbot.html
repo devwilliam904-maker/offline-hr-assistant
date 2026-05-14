@@ -1,0 +1,906 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RH Chat · Assistente de Recursos Humanos</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e0c;
+    --surface: #1a1916;
+    --surface2: #242220;
+    --border: #2e2c29;
+    --accent: #c8a96e;
+    --accent2: #e8c98e;
+    --text: #f0ece4;
+    --text-muted: #8a8680;
+    --user-bubble: #2a2724;
+    --bot-bubble: #1e1c1a;
+    --green: #7eb87e;
+    --red: #c47070;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* Header */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+    position: relative;
+  }
+
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    background: linear-gradient(135deg, var(--accent) 0%, #a07840 100%);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .header-text h1 {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.3px;
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 300;
+    margin-top: 1px;
+  }
+
+  .status-dot {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--green);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    background: var(--green);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* Topics bar */
+  .topics-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 20px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+
+  .topics-bar::-webkit-scrollbar { display: none; }
+
+  .topic-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 20px;
+    padding: 5px 13px;
+    font-size: 12px;
+    font-weight: 400;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .topic-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* Chat area */
+  .chat-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .chat-area::-webkit-scrollbar { width: 4px; }
+  .chat-area::-webkit-scrollbar-track { background: transparent; }
+  .chat-area::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* Welcome */
+  .welcome-msg {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+    padding: 20px 0 10px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .welcome-msg .icon-big {
+    font-size: 44px;
+    margin-bottom: 6px;
+  }
+
+  .welcome-msg h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+
+  .welcome-msg p {
+    font-size: 14px;
+    color: var(--text-muted);
+    max-width: 360px;
+    line-height: 1.6;
+  }
+
+  /* Quick suggestions */
+  .quick-suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-top: 8px;
+  }
+
+  .suggestion-btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: left;
+    line-height: 1.4;
+  }
+
+  .suggestion-btn:hover {
+    border-color: var(--accent);
+    background: rgba(200, 169, 110, 0.08);
+    color: var(--accent2);
+  }
+
+  /* Messages */
+  .message-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .message-row.user {
+    flex-direction: row-reverse;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .avatar.bot {
+    background: linear-gradient(135deg, var(--accent) 0%, #8a6030 100%);
+  }
+
+  .avatar.user-av {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .bubble {
+    max-width: 78%;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  .bubble.bot {
+    background: var(--bot-bubble);
+    border: 1px solid var(--border);
+    border-top-left-radius: 4px;
+    color: var(--text);
+  }
+
+  .bubble.user {
+    background: var(--user-bubble);
+    border: 1px solid #3a3632;
+    border-top-right-radius: 4px;
+    color: var(--text);
+  }
+
+  .bubble .label {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .bubble ul {
+    padding-left: 16px;
+    margin-top: 6px;
+  }
+
+  .bubble li {
+    margin-bottom: 4px;
+  }
+
+  .bubble strong {
+    color: var(--accent2);
+  }
+
+  .typing-indicator {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 14px 16px;
+    background: var(--bot-bubble);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    width: fit-content;
+  }
+
+  .typing-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: typing 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typing {
+    0%, 100% { opacity: 0.3; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.1); }
+  }
+
+  /* Input area */
+  .input-area {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    flex-shrink: 0;
+  }
+
+  .input-wrap {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    transition: border-color 0.2s;
+  }
+
+  .input-wrap:focus-within {
+    border-color: var(--accent);
+  }
+
+  textarea {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    resize: none;
+    min-height: 22px;
+    max-height: 120px;
+    line-height: 1.5;
+  }
+
+  textarea::placeholder {
+    color: var(--text-muted);
+  }
+
+  .send-btn {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, var(--accent) 0%, #a07840 100%);
+    border: none;
+    border-radius: 10px;
+    color: #0f0e0c;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s, transform 0.1s;
+    flex-shrink: 0;
+  }
+
+  .send-btn:hover { opacity: 0.85; }
+  .send-btn:active { transform: scale(0.95); }
+  .send-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .send-btn svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .footer-note {
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 6px 0 2px;
+    opacity: 0.6;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-icon">👥</div>
+  <div class="header-text">
+    <h1>RH Chat</h1>
+    <p>Assistente de Gestão de Recursos Humanos</p>
+  </div>
+  <div class="status-dot">
+    <div class="dot"></div>
+    Online
+  </div>
+</header>
+
+<div class="topics-bar">
+  <div class="topic-chip" onclick="sendTopic('Recrutamento e Seleção')">🔍 Recrutamento</div>
+  <div class="topic-chip" onclick="sendTopic('Onboarding de novos colaboradores')">🚀 Onboarding</div>
+  <div class="topic-chip" onclick="sendTopic('Avaliação de desempenho')">📊 Desempenho</div>
+  <div class="topic-chip" onclick="sendTopic('Treinamento e desenvolvimento')">🎓 T&D</div>
+  <div class="topic-chip" onclick="sendTopic('Folha de pagamento')">💰 Folha</div>
+  <div class="topic-chip" onclick="sendTopic('Legislação trabalhista')">⚖️ CLT</div>
+  <div class="topic-chip" onclick="sendTopic('Clima organizacional')">🌡️ Clima</div>
+  <div class="topic-chip" onclick="sendTopic('Demissão')">📋 Demissão</div>
+  <div class="topic-chip" onclick="sendTopic('Benefícios')">🎁 Benefícios</div>
+</div>
+
+<div class="chat-area" id="chatArea">
+  <div class="welcome-msg" id="welcomeMsg">
+    <div class="icon-big">🏢</div>
+    <h2>Olá! Sou seu assistente de RH</h2>
+    <p>Tire suas dúvidas sobre gestão de pessoas, legislação trabalhista, recrutamento, desempenho e muito mais.</p>
+    <div class="quick-suggestions">
+      <button class="suggestion-btn" onclick="sendTopic('Como fazer um processo seletivo eficiente?')">Como estruturar um processo seletivo?</button>
+      <button class="suggestion-btn" onclick="sendTopic('O que é avaliação de desempenho?')">O que é avaliação de desempenho?</button>
+      <button class="suggestion-btn" onclick="sendTopic('Como calcular férias?')">Como calcular férias?</button>
+      <button class="suggestion-btn" onclick="sendTopic('O que é cultura organizacional?')">O que é cultura organizacional?</button>
+      <button class="suggestion-btn" onclick="sendTopic('Como reduzir o turnover?')">Como reduzir o turnover?</button>
+      <button class="suggestion-btn" onclick="sendTopic('O que é onboarding?')">O que é onboarding?</button>
+    </div>
+  </div>
+</div>
+
+<div class="input-area">
+  <div class="input-wrap">
+    <textarea id="userInput" placeholder="Pergunte sobre RH, gestão de pessoas, CLT..." rows="1"
+      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+  </div>
+  <button class="send-btn" id="sendBtn" onclick="handleSend()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <line x1="22" y1="2" x2="11" y2="13"></line>
+      <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+    </svg>
+  </button>
+</div>
+<div class="footer-note">Funciona 100% offline · Apenas para fins de RH</div>
+
+<script>
+// ==========================================
+// BASE DE CONHECIMENTO DE RH
+// ==========================================
+const knowledgeBase = [
+  // RECRUTAMENTO E SELEÇÃO
+  {
+    keywords: ['recrutamento', 'seleção', 'processo seletivo', 'contratar', 'vaga', 'candidato', 'entrevista'],
+    answer: `<div class="label">📋 Recrutamento & Seleção</div>
+    O processo de recrutamento e seleção segue estas etapas principais:
+    <ul>
+      <li><strong>Requisição da vaga:</strong> Definir perfil, competências e requisitos.</li>
+      <li><strong>Divulgação:</strong> LinkedIn, Indeed, Gupy, redes internas, indicações.</li>
+      <li><strong>Triagem de currículos:</strong> Filtrar com base no perfil desejado.</li>
+      <li><strong>Entrevistas:</strong> Comportamental (STAR), técnica e cultural.</li>
+      <li><strong>Testes:</strong> Psicológicos, de conhecimento ou habilidades.</li>
+      <li><strong>Oferta e admissão:</strong> Carta-oferta, exame admissional, documentação.</li>
+    </ul>
+    💡 <strong>Dica:</strong> Use a técnica STAR (Situação, Tarefa, Ação, Resultado) nas entrevistas comportamentais para avaliar competências com maior precisão.`
+  },
+  {
+    keywords: ['entrevista', 'perguntas entrevista', 'técnica star'],
+    answer: `<div class="label">🎯 Entrevistas</div>
+    Para conduzir entrevistas eficazes:
+    <ul>
+      <li><strong>Entrevista Comportamental (STAR):</strong> Peça exemplos reais de situações passadas.</li>
+      <li><strong>Perguntas técnicas:</strong> Avalie o conhecimento específico da função.</li>
+      <li><strong>Fit cultural:</strong> Verifique alinhamento com os valores da empresa.</li>
+      <li><strong>Questões proibidas:</strong> Nunca pergunte sobre religião, estado civil, filhos ou orientação sexual — pode caracterizar discriminação.</li>
+    </ul>
+    <strong>Exemplos de perguntas comportamentais:</strong>
+    <ul>
+      <li>"Conte uma situação em que resolveu um conflito com um colega."</li>
+      <li>"Descreva um projeto desafiador que liderou e o resultado alcançado."</li>
+      <li>"Como você lida com prazos apertados?"</li>
+    </ul>`
+  },
+
+  // ONBOARDING
+  {
+    keywords: ['onboarding', 'integração', 'integrar', 'novo colaborador', 'novo funcionário', 'admitido'],
+    answer: `<div class="label">🚀 Onboarding</div>
+    O onboarding é o processo de integração do novo colaborador. Um bom programa inclui:
+    <ul>
+      <li><strong>Pré-boarding:</strong> Envio de boas-vindas antes do 1º dia, acesso a sistemas.</li>
+      <li><strong>1º dia:</strong> Tour pela empresa, apresentação da equipe, entrega de equipamentos.</li>
+      <li><strong>1ª semana:</strong> Treinamentos iniciais, reunião com gestores, clareza de metas.</li>
+      <li><strong>30-60-90 dias:</strong> Check-ins regulares, feedback e ajustes.</li>
+    </ul>
+    💡 Estudos mostram que um onboarding estruturado aumenta a retenção em até <strong>82%</strong> e a produtividade em <strong>70%</strong>.`
+  },
+
+  // AVALIAÇÃO DE DESEMPENHO
+  {
+    keywords: ['avaliação de desempenho', 'feedback', 'performance', 'avaliação', 'PDI', 'metas', 'okr', 'kpi'],
+    answer: `<div class="label">📊 Avaliação de Desempenho</div>
+    Principais metodologias de avaliação de desempenho:
+    <ul>
+      <li><strong>Avaliação 360°:</strong> O colaborador é avaliado por pares, gestores e subordinados.</li>
+      <li><strong>MBO (Gestão por Objetivos):</strong> Avalia com base em metas acordadas.</li>
+      <li><strong>OKRs:</strong> Objetivos e Resultados-Chave — alinha indivíduo à estratégia da empresa.</li>
+      <li><strong>KPIs:</strong> Indicadores-chave de desempenho mensuráveis.</li>
+      <li><strong>9-Box:</strong> Matriz que cruza desempenho e potencial de desenvolvimento.</li>
+    </ul>
+    <strong>PDI (Plano de Desenvolvimento Individual):</strong> Após a avaliação, elabore um plano com ações de melhoria e desenvolvimento para cada colaborador.`
+  },
+
+  // TREINAMENTO E DESENVOLVIMENTO
+  {
+    keywords: ['treinamento', 'desenvolvimento', 'capacitação', 'curso', 'T&D', 'LNT', 'levantamento de necessidades'],
+    answer: `<div class="label">🎓 Treinamento & Desenvolvimento</div>
+    Para estruturar T&D na empresa:
+    <ul>
+      <li><strong>LNT (Levantamento de Necessidades de Treinamento):</strong> Identifique gaps de competências.</li>
+      <li><strong>Tipos de treinamento:</strong> Presencial, EAD (LMS), on-the-job, coaching, mentoring.</li>
+      <li><strong>Kirkpatrick:</strong> Avalie o treinamento em 4 níveis: Reação, Aprendizagem, Comportamento e Resultado.</li>
+      <li><strong>Trilha de aprendizagem:</strong> Organize conteúdos em sequência lógica por cargo.</li>
+    </ul>
+    💡 <strong>Ferramentas populares:</strong> Moodle, TalentLMS, Eduzz, Hotmart para cursos internos.`
+  },
+
+  // FOLHA DE PAGAMENTO
+  {
+    keywords: ['folha de pagamento', 'salário', 'holerite', 'contracheque', 'FGTS', 'INSS', 'IRRF', 'desconto'],
+    answer: `<div class="label">💰 Folha de Pagamento</div>
+    Principais componentes da folha de pagamento:
+    <ul>
+      <li><strong>Salário bruto:</strong> Remuneração base acordada em contrato.</li>
+      <li><strong>INSS:</strong> Desconto do empregado de 7,5% a 14% (tabela progressiva 2024).</li>
+      <li><strong>IRRF:</strong> Imposto de renda retido na fonte (isento até R$ 2.824,00 em 2024).</li>
+      <li><strong>FGTS:</strong> 8% pago pelo empregador sobre o salário bruto.</li>
+      <li><strong>Vale-transporte:</strong> Desconto máximo de 6% do salário base.</li>
+    </ul>
+    <strong>Salário líquido</strong> = Salário bruto − INSS − IRRF − outros descontos + adicionais.`
+  },
+
+  // FÉRIAS
+  {
+    keywords: ['férias', 'calcular férias', 'abono pecuniário', 'terço de férias', 'período aquisitivo'],
+    answer: `<div class="label">🏖️ Férias</div>
+    Regras de férias pela CLT:
+    <ul>
+      <li><strong>Período aquisitivo:</strong> 12 meses de trabalho = 30 dias de férias.</li>
+      <li><strong>1/3 constitucional:</strong> O colaborador recebe salário + 1/3 extra.</li>
+      <li><strong>Abono pecuniário:</strong> Pode vender até 10 dias de férias (converter em dinheiro).</li>
+      <li><strong>Fracionamento:</strong> Desde 2017, férias podem ser divididas em até 3 períodos (mínimo 14 dias no maior período).</li>
+      <li><strong>Prazo de pagamento:</strong> Pelo menos 2 dias antes do início das férias.</li>
+    </ul>
+    💡 Faltas injustificadas podem reduzir o período de férias (de 6 a 30 faltas = de 24 a 12 dias).`
+  },
+
+  // RESCISÃO / DEMISSÃO
+  {
+    keywords: ['demissão', 'rescisão', 'desligamento', 'justa causa', 'sem justa causa', 'aviso prévio', 'TRCT'],
+    answer: `<div class="label">📋 Rescisão Contratual</div>
+    Tipos de rescisão e direitos:
+    <ul>
+      <li><strong>Sem justa causa (empresa demite):</strong> Aviso prévio + FGTS + 40% de multa + saldo de salário + férias + 13º proporcional + Seguro-desemprego.</li>
+      <li><strong>Pedido de demissão (funcionário pede):</strong> Aviso prévio + saldo de salário + férias + 13º proporcional (sem FGTS e sem seguro-desemprego).</li>
+      <li><strong>Justa causa:</strong> Apenas saldo de salário e férias vencidas (perda da maioria dos direitos).</li>
+      <li><strong>Comum acordo (art. 484-A CLT):</strong> 50% da indenização do FGTS, metade do aviso prévio e acesso ao saldo do FGTS.</li>
+    </ul>
+    <strong>Prazo para pagamento:</strong> 10 dias corridos da rescisão.`
+  },
+
+  // LEGISLAÇÃO / CLT
+  {
+    keywords: ['CLT', 'legislação', 'lei trabalhista', 'direitos', 'obrigação', 'reforma trabalhista'],
+    answer: `<div class="label">⚖️ Legislação Trabalhista</div>
+    Pontos essenciais da CLT e Reforma Trabalhista (Lei 13.467/2017):
+    <ul>
+      <li><strong>Jornada:</strong> 44h semanais, 8h diárias. Hora extra = 50% a mais (ou 100% em feriados).</li>
+      <li><strong>Banco de horas:</strong> Precisa de acordo coletivo ou individual por escrito.</li>
+      <li><strong>Home office:</strong> Regulamentado pela Lei 14.442/2022 — necessita de contrato específico.</li>
+      <li><strong>Trabalho intermitente:</strong> Contrato por períodos específicos, com pagamento proporcional.</li>
+      <li><strong>Acordo extrajudicial:</strong> Desde a reforma, partes podem homologar acordo diretamente na Justiça do Trabalho.</li>
+    </ul>
+    ⚠️ Para situações específicas, sempre consulte o departamento jurídico ou um advogado trabalhista.`
+  },
+
+  // CLIMA ORGANIZACIONAL
+  {
+    keywords: ['clima organizacional', 'pesquisa de clima', 'engajamento', 'satisfação', 'cultura'],
+    answer: `<div class="label">🌡️ Clima Organizacional</div>
+    Como medir e melhorar o clima organizacional:
+    <ul>
+      <li><strong>Pesquisa de clima:</strong> Aplique anualmente ou semestralmente. Use escala Likert (1 a 5).</li>
+      <li><strong>eNPS (Employee NPS):</strong> "De 0 a 10, quanto você recomendaria a empresa como lugar para trabalhar?"</li>
+      <li><strong>Indicadores de alerta:</strong> Alto turnover, absenteísmo elevado, queda de produtividade.</li>
+      <li><strong>Ações de melhoria:</strong> Comunicação interna clara, reconhecimento, plano de carreira, bem-estar.</li>
+    </ul>
+    💡 Compartilhe sempre os resultados da pesquisa com os colaboradores e apresente um plano de ação — isso aumenta a credibilidade do processo.`
+  },
+
+  // BENEFÍCIOS
+  {
+    keywords: ['benefícios', 'plano de saúde', 'vale', 'plano odontológico', 'PLR', 'participação nos lucros'],
+    answer: `<div class="label">🎁 Benefícios Corporativos</div>
+    Benefícios mais comuns no mercado brasileiro:
+    <ul>
+      <li><strong>Obrigatórios:</strong> Vale-transporte (CLT), FGTS, INSS, férias, 13º salário.</li>
+      <li><strong>Comuns:</strong> Plano de saúde, plano odontológico, vale-refeição/alimentação, seguro de vida.</li>
+      <li><strong>Diferenciados:</strong> PLR, participação em resultados, gympass, previdência privada, stock options, flexibilidade de horário, home office, day off no aniversário.</li>
+    </ul>
+    <strong>Tendência:</strong> Benefícios flexíveis (flexbenefits) onde o colaborador escolhe como usar um crédito mensal — aumentam a percepção de valor e satisfação.`
+  },
+
+  // TURNOVER
+  {
+    keywords: ['turnover', 'rotatividade', 'retenção', 'reter talentos'],
+    answer: `<div class="label">📉 Turnover & Retenção</div>
+    <strong>Fórmula do Turnover:</strong><br>
+    (Admissões + Desligamentos ÷ 2) ÷ Total de funcionários × 100
+    <ul>
+      <li><strong>Turnover saudável:</strong> Até 5% ao ano (varia por setor).</li>
+      <li><strong>Causas comuns:</strong> Falta de reconhecimento, ausência de crescimento, liderança ruim, salário abaixo do mercado.</li>
+      <li><strong>Estratégias de retenção:</strong>
+        <ul>
+          <li>Plano de carreira claro</li>
+          <li>Reconhecimento e valorização</li>
+          <li>Liderança desenvolvida</li>
+          <li>Pacote de benefícios competitivo</li>
+          <li>Cultura organizacional positiva</li>
+        </ul>
+      </li>
+    </ul>
+    💡 Faça <strong>entrevistas de desligamento</strong> para identificar padrões e causas reais do turnover.`
+  },
+
+  // CARGOS E SALÁRIOS
+  {
+    keywords: ['plano de cargos', 'salários', 'remuneração', 'equiparação salarial', 'pesquisa salarial', 'banda salarial'],
+    answer: `<div class="label">💼 Cargos & Salários</div>
+    Estruturação de plano de cargos e salários:
+    <ul>
+      <li><strong>Descrição de cargos:</strong> Defina responsabilidades, requisitos e competências de cada função.</li>
+      <li><strong>Avaliação de cargos:</strong> Métodos como Hay, pontos por fator ou escalonamento.</li>
+      <li><strong>Pesquisa salarial:</strong> Compare com o mercado (CATHO, Mercer, Hay Group, FGV).</li>
+      <li><strong>Banda salarial:</strong> Defina mínimo, médio e máximo para cada cargo.</li>
+      <li><strong>Equiparação salarial (CLT art. 461):</strong> Funções idênticas, mesmo empregador, local, tempo igual → mesmo salário.</li>
+    </ul>`
+  },
+
+  // ABSENTEÍSMO
+  {
+    keywords: ['absenteísmo', 'falta', 'ausência', 'atestado', 'afastamento'],
+    answer: `<div class="label">📅 Absenteísmo</div>
+    <strong>Fórmula do Absenteísmo:</strong><br>
+    (Horas ausentes ÷ Horas esperadas) × 100
+    <ul>
+      <li><strong>Taxa ideal:</strong> Abaixo de 3%.</li>
+      <li><strong>Atestados médicos:</strong> Até 15 dias = empresa paga. Acima de 15 dias = INSS (afastamento).</li>
+      <li><strong>Como reduzir:</strong>
+        <ul>
+          <li>Programas de saúde e bem-estar</li>
+          <li>Gestão humanizada</li>
+          <li>Ergonomia e segurança no trabalho</li>
+          <li>Reconhecimento e motivação</li>
+        </ul>
+      </li>
+    </ul>
+    💡 Alto absenteísmo geralmente é sintoma de problemas maiores — investigue a causa raiz.`
+  },
+
+  // CULTURA ORGANIZACIONAL
+  {
+    keywords: ['cultura organizacional', 'valores', 'missão', 'visão', 'propósito', 'cultura'],
+    answer: `<div class="label">🏛️ Cultura Organizacional</div>
+    Cultura organizacional é o conjunto de valores, crenças e comportamentos que definem "como as coisas são feitas" na empresa.
+    <ul>
+      <li><strong>Missão:</strong> Por que a empresa existe.</li>
+      <li><strong>Visão:</strong> Onde quer chegar.</li>
+      <li><strong>Valores:</strong> Princípios que guiam as decisões.</li>
+      <li><strong>Como fortalecer:</strong>
+        <ul>
+          <li>Líderes como exemplos dos valores</li>
+          <li>Comunicação interna consistente</li>
+          <li>Processos de reconhecimento alinhados à cultura</li>
+          <li>Contratação por fit cultural</li>
+        </ul>
+      </li>
+    </ul>
+    💡 Cultura não se declara — se vive. O comportamento dos líderes é o maior definidor da cultura real.`
+  },
+
+  // SAÚDE E SEGURANÇA
+  {
+    keywords: ['saúde', 'segurança', 'CIPA', 'NR', 'acidente', 'trabalho', 'EPI', 'medicina do trabalho'],
+    answer: `<div class="label">🦺 Saúde & Segurança no Trabalho</div>
+    Principais obrigações em Saúde e Segurança do Trabalho (SST):
+    <ul>
+      <li><strong>CIPA:</strong> Comissão Interna de Prevenção de Acidentes — obrigatória para empresas com mais de 20 funcionários.</li>
+      <li><strong>PCMSO:</strong> Programa de Controle Médico de Saúde Ocupacional — exames admissional, periódico e demissional.</li>
+      <li><strong>PPRA/PGR:</strong> Programa de Gerenciamento de Riscos — mapeia e controla riscos ocupacionais.</li>
+      <li><strong>EPI:</strong> Fornecimento obrigatório de Equipamentos de Proteção Individual pelo empregador.</li>
+      <li><strong>CAT:</strong> Comunicação de Acidente de Trabalho — deve ser emitida no dia do acidente.</li>
+    </ul>`
+  },
+
+  // LIDERANÇA
+  {
+    keywords: ['liderança', 'líder', 'gestor', 'gestão de pessoas', 'feedback', 'one on one', '1:1'],
+    answer: `<div class="label">👔 Liderança & Gestão de Pessoas</div>
+    Boas práticas de liderança em RH:
+    <ul>
+      <li><strong>1:1 (One-on-One):</strong> Reuniões semanais ou quinzenais entre líder e liderado — essencial para desenvolvimento e relacionamento.</li>
+      <li><strong>Feedback SCI:</strong> Situação, Comportamento, Impacto — feedback objetivo e construtivo.</li>
+      <li><strong>Liderança situacional:</strong> Adapte o estilo (diretivo, treinador, de suporte, delegador) ao nível de maturidade do colaborador.</li>
+      <li><strong>Gestão de conflitos:</strong> Intervenha cedo, ouça ambos os lados, busque solução colaborativa.</li>
+    </ul>
+    💡 Segundo pesquisas, <strong>as pessoas não deixam empresas — deixam líderes</strong>. Investir no desenvolvimento de gestores é estratégico.`
+  },
+
+  // DIVERSIDADE E INCLUSÃO
+  {
+    keywords: ['diversidade', 'inclusão', 'DEI', 'equidade', 'gênero', 'raça', 'PCD', 'pessoa com deficiência'],
+    answer: `<div class="label">🌈 Diversidade, Equidade & Inclusão</div>
+    Como estruturar uma política de D&I:
+    <ul>
+      <li><strong>Diagnóstico:</strong> Mapeie o perfil atual dos colaboradores (gênero, raça, faixa etária, etc.).</li>
+      <li><strong>Cota para PCD:</strong> Empresas com 100+ funcionários devem reservar de 2% a 5% das vagas (Lei 8.213/91).</li>
+      <li><strong>Recrutamento inclusivo:</strong> Linguagem neutra em vagas, bancas diversas, blind recruitment.</li>
+      <li><strong>Educação:</strong> Treinamentos de viés inconsciente para gestores e equipes.</li>
+      <li><strong>Grupos de afinidade:</strong> Criação de espaços seguros para grupos minorizados.</li>
+    </ul>`
+  },
+
+  // INDICADORES DE RH
+  {
+    keywords: ['indicadores', 'métricas', 'KPI de RH', 'dashboard', 'dados', 'people analytics'],
+    answer: `<div class="label">📈 Indicadores de RH</div>
+    Principais KPIs para monitorar em Recursos Humanos:
+    <ul>
+      <li><strong>Turnover:</strong> Taxa de rotatividade de pessoal.</li>
+      <li><strong>Absenteísmo:</strong> Taxa de ausências não planejadas.</li>
+      <li><strong>Time to hire:</strong> Tempo médio para preencher uma vaga.</li>
+      <li><strong>Cost per hire:</strong> Custo médio por contratação.</li>
+      <li><strong>eNPS:</strong> Net Promoter Score dos colaboradores.</li>
+      <li><strong>ROI de T&D:</strong> Retorno sobre investimento em treinamentos.</li>
+      <li><strong>Headcount:</strong> Total de funcionários ativos.</li>
+      <li><strong>Produtividade:</strong> Receita ou output por colaborador.</li>
+    </ul>
+    💡 <strong>People Analytics</strong> é a prática de usar dados para tomar decisões estratégicas sobre pessoas.`
+  },
+
+  // 13º SALÁRIO
+  {
+    keywords: ['13 salário', 'décimo terceiro', '13º', 'gratificação natalina'],
+    answer: `<div class="label">🎄 13º Salário</div>
+    Regras do 13º salário (Gratificação Natalina):
+    <ul>
+      <li><strong>Quem tem direito:</strong> Todo trabalhador CLT com pelo menos 15 dias trabalhados no ano.</li>
+      <li><strong>Cálculo:</strong> Salário bruto ÷ 12 × meses trabalhados.</li>
+      <li><strong>1ª parcela:</strong> Paga entre fevereiro e novembro (sem desconto de INSS/IR).</li>
+      <li><strong>2ª parcela:</strong> Até 20 de dezembro (com desconto de INSS e IRRF).</li>
+      <li><strong>Proporcional:</strong> Quem trabalhou menos de 12 meses recebe proporcionalmente.</li>
+    </ul>
+    ⚠️ Em caso de demissão sem justa causa, o colaborador recebe o 13º proporcional na rescisão.`
+  }
+];
+
+// Resposta padrão
+const defaultAnswer = `<div class="label">🤔 Não encontrei uma resposta específica</div>
+    Não tenho uma resposta predefinida para essa pergunta. Tente reformular sua dúvida usando termos como:
+    <ul>
+      <li>Recrutamento, seleção, entrevista</li>
+      <li>Onboarding, integração</li>
+      <li>Avaliação de desempenho, feedback</li>
+      <li>Férias, 13º salário, folha de pagamento</li>
+      <li>Demissão, rescisão, justa causa</li>
+      <li>Treinamento, desenvolvimento</li>
+      <li>CLT, legislação trabalhista</li>
+      <li>Benefícios, plano de saúde</li>
+      <li>Clima organizacional, cultura</li>
+      <li>Turnover, absenteísmo</li>
+    </ul>`;
+
+// Saudações
+const greetings = ['oi', 'olá', 'ola', 'bom dia', 'boa tarde', 'boa noite', 'hello', 'hey', 'e aí', 'eai'];
+
+function findAnswer(question) {
+  const q = question.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+  // Saudação
+  if (greetings.some(g => q.includes(g))) {
+    return `<div class="label">👋 Olá!</div>
+    Seja bem-vindo ao <strong>RH Chat</strong>! Estou aqui para ajudar com suas dúvidas sobre Gestão de Recursos Humanos.<br><br>
+    Pode perguntar sobre recrutamento, legislação trabalhista, avaliação de desempenho, treinamento, benefícios, folha de pagamento e muito mais!`;
+  }
+
+  // Busca na base de conhecimento
+  let bestMatch = null;
+  let highestScore = 0;
+
+  for (const entry of knowledgeBase) {
+    let score = 0;
+    for (const keyword of entry.keywords) {
+      const kw = keyword.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+      if (q.includes(kw)) score += kw.split(' ').length;
+    }
+    if (score > highestScore) {
+      highestScore = score;
+      bestMatch = entry;
+    }
+  }
+
+  return highestScore > 0 ? bestMatch.answer : defaultAnswer;
+}
+
+function appendMessage(role, content, isHTML = false) {
+  const chatArea = document.getElementById('chatArea');
+  const welcomeMsg = document.getElementById('welcomeMsg');
+  if (welcomeMsg) welcomeMsg.remove();
+
+  const row = document.createElement('div');
+  row.className = `message-row ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = `avatar ${role === 'bot' ? 'bot' : 'user-av'}`;
+  avatar.textContent = role === 'bot' ? '🤖' : '👤';
+
+  const bubble = document.createElement('div');
+  bubble.className = `bubble ${role}`;
+
+  if (isHTML) {
+    bubble.innerHTML = content;
+  } else {
+    bubble.textContent = content;
+  }
+
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  chatArea.appendChild(row);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function showTyping() {
+  const chatArea = document.getElementById('chatArea');
+  const row = document.createElement('div');
+  row.className = 'message-row bot';
+  row.id = 'typingRow';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'avatar bot';
+  avatar.textContent = '🤖';
+
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator';
+  typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+  row.appendChild(avatar);
+  row.appendChild(typing);
+  chatArea.appendChild(row);
+  chatArea.scrollTop = chatArea.scrollHeight;
+}
+
+function removeTyping() {
+  const t = document.getElementById('typingRow');
+  if (t) t.remove();
+}
+
+function handleSend() {
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  appendMessage('user', text);
+  input.value = '';
+  input.style.height = 'auto';
+
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    const answer = findAnswer(text);
+    appendMessage('bot', answer, true);
+  }, 700 + Math.random() * 400);
+}
+
+function sendTopic(text) {
+  document.getElementById('userInput').value = text;
+  handleSend();
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    handleSend();
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+</script>
+</body>
+</html>
